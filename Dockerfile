@@ -1,17 +1,12 @@
 FROM node:18
 LABEL authors="EzVortex"
 
-# Working directory
 WORKDIR /usr/src/app
 
-# Package files
 COPY package.json yarn.lock ./
+RUN yarn install --frozen-lockfile
 
-# Install deps
-RUN yarn install
-
-# Bundle app source
 COPY . .
+RUN yarn build
 
-# Run
-CMD ["node", "main.js"]
+CMD ["sh", "-c", "yarn build && node dist/main.js"]

@@ -24,11 +24,20 @@ Where each key is an account name (for example `default`, `default-2`)
 
 ```sh
 yarn install
-node main.js
+yarn build
+yarn start
 ```
 
-A little advice: run program through **pm2** on VPS to forget about it and don't care about restarts on crash.
+For development with watch mode:
 
-**Or just use included docker container. (docker-compose up -d)**
+```sh
+yarn dev
+```
 
-> Note: The program is made for fun, personal use, without any obligation and mandatory in further support
+Set the log level via `LOG_LEVEL` (e.g. `LOG_LEVEL=debug yarn start`). Defaults to `info`.
+
+A little advice: run the program through **pm2** on a VPS to forget about it and not care about restarts on crash.
+
+**Or just use the included docker container. (`docker-compose up -d`)**
+
+> Note: The program is made for fun, personal use, without any obligation and mandatory further support.
