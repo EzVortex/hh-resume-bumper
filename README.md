@@ -4,7 +4,13 @@ HH Resume Bumper is a simple node console tool made for auto checking and bumpin
 
 ## Setup config
 
-Go to the **config** folder and edit **defaults.json** config in following way:
+`config/default.json` is example. The app reads `config/local.json`, which is required — so copy the example and edit it:
+
+```sh
+cp config/default.json config/local.json
+```
+
+Then edit `config/local.json`:
 
 In `token` set your hhtoken from browser storage/cookies
 

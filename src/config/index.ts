@@ -2,42 +2,32 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ConfigSchema, type Config } from './schema.js';
 
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
-export function deepMerge(
-  base: Record<string, unknown>,
-  override: Record<string, unknown>
-): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(override)) {
-    if (isPlainObject(value) && isPlainObject(out[key])) {
-      out[key] = deepMerge(out[key] as Record<string, unknown>, value);
-    } else {
-      out[key] = value;
-    }
-  }
-  return out;
-}
-
-function readJson(file: string): unknown {
-  return JSON.parse(readFileSync(file, 'utf-8'));
+function fail(message: string): never {
+  console.error(message);
+  process.exit(1);
 }
 
 export function loadConfig(): Config {
-  const defaultPath = path.resolve(process.cwd(), 'config/default.json');
   const localPath = path.resolve(process.cwd(), 'config/local.json');
 
-  let base = readJson(defaultPath) as Record<string, unknown>;
-
+  let text: string;
   try {
-    const local = readJson(localPath) as Record<string, unknown>;
-    base = deepMerge(base, local);
+    text = readFileSync(localPath, 'utf-8');
   } catch {
+    fail(
+      `Config not found: ${localPath}\n` +
+        'Copy config/default.json to config/local.json and fill in your token.'
+    );
   }
 
-  const parsed = ConfigSchema.safeParse(base);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    fail(`Config is not valid JSON: ${localPath}`);
+  }
+
+  const parsed = ConfigSchema.safeParse(raw);
   if (!parsed.success) {
     console.error('Invalid config:');
     for (const issue of parsed.error.issues) {
